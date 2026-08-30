@@ -1,0 +1,6 @@
+{
+  "name": "AI Lead Qualification & Follow-Up",
+  "description": "Production-ready AI lead qualification, scoring, and human-in-the-loop follow-up platform for small and medium businesses.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

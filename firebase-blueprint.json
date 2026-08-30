@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User profile, configuration, and notification preferences",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "description": "User email address" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "photoURL": { "type": "string", "description": "User avatar URL" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "notificationSettings": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "recipientEmail": { "type": "string" },
+            "notifyOnHotOnly": { "type": "boolean" },
+            "thresholdScore": { "type": "number" }
+          }
+        },
+        "sheetsWebhookUrl": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Qualified sales lead record with AI BANT score, analysis, and follow-up email",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "company": { "type": "string" },
+        "serviceInterested": { "type": "string" },
+        "budget": { "type": "string" },
+        "timeline": { "type": "string" },
+        "message": { "type": "string" },
+        "score": { "type": "number" },
+        "classification": { "type": "string", "enum": ["Hot", "Warm", "Cold"] },
+        "buyingIntent": { "type": "string", "enum": ["High", "Medium", "Low", "Exploratory"] },
+        "qualificationSummary": { "type": "string" },
+        "intentSignals": { "type": "array", "items": { "type": "string" } },
+        "riskSignals": { "type": "array", "items": { "type": "string" } },
+        "recommendedNextAction": { "type": "string" },
+        "personalizedEmail": {
+          "type": "object",
+          "properties": {
+            "subject": { "type": "string" },
+            "body": { "type": "string" },
+            "suggestedSendWithin": { "type": "string" }
+          }
+        },
+        "approvedEmailContent": {
+          "type": "object",
+          "properties": {
+            "subject": { "type": "string" },
+            "body": { "type": "string" },
+            "approvedAt": { "type": "string" },
+            "sentAt": { "type": "string" },
+            "approvedBy": { "type": "string" }
+          }
+        },
+        "approvalStatus": {
+          "type": "string",
+          "enum": ["Pending Approval", "Approved", "Sent", "Draft", "Declined"]
+        },
+        "googleSheetsSynced": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "activityHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "timestamp": { "type": "string" },
+              "type": { "type": "string" },
+              "description": { "type": "string" },
+              "actor": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "name", "email", "score", "classification", "approvalStatus"]
+    }
+  },
+  "firestoreRules": "rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isAuthenticated() {\n      return request.auth != null;\n    }\n    function isOwner(userId) {\n      return isAuthenticated() && request.auth.uid == userId;\n    }\n    match /users/{userId} {\n      allow read, write: if isOwner(userId);\n      match /leads/{leadId} {\n        allow read, write: if isOwner(userId);\n      }\n      match /activity_logs/{logId} {\n        allow read, write: if isOwner(userId);\n      }\n    }\n  }\n}"
+}
